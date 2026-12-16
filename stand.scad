@@ -40,6 +40,10 @@ module front_wall(side) {
     }
 }
 
+// build.sh が STL の外寸の期待値として読む
+echo(str("EXPECT ", max(base_w, out_w), " ", max(base_d, out_d), " ",
+         base_t + max(h_top, h_bottom, front_h)));
+
 union() {
     base_plate();
     side_wall(-1, h_top);

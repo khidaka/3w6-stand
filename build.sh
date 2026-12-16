@@ -1,5 +1,6 @@
 #!/bin/zsh
 # STL・型紙・確認用の画像を出力し、STL と assert を確かめる。
+# SPDX-License-Identifier: MIT
 set -uo pipefail
 cd "$(dirname "$0")"
 
@@ -18,10 +19,18 @@ step "STL を出力"
 if grep -q "WARNING" out/stand.log; then echo "NG: WARNING が出ている"; fail=1; fi
 
 step "STL を確かめる"
-python3 check_stl.py out/stand.stl || fail=1
+# 期待する外寸は stand.scad が echo した値（params.scad から計算）
+expect=($(grep -o 'EXPECT [0-9.]* [0-9.]* [0-9.]*' out/stand.log | head -1 | cut -d' ' -f2-))
+if [[ ${#expect} -ne 3 ]]; then
+    echo "NG: stand.scad の EXPECT 行が見つからない"; fail=1
+    expect=(0 0 0)
+fi
+echo "期待する外寸: ${expect[1]} × ${expect[2]} × ${expect[3]} mm"
+python3 check_stl.py out/stand.stl --expect-x ${expect[1]} --expect-y ${expect[2]} --expect-z ${expect[3]} || fail=1
 
-step "確認スクリプトが不合格を出せること（Z の期待値をわざと変える）"
-if python3 check_stl.py out/stand.stl --expect-z 50 >/dev/null; then
+step "確認スクリプトが不合格を出せること（Z の期待値をわざと 7mm ずらす）"
+if python3 check_stl.py out/stand.stl --expect-x ${expect[1]} --expect-y ${expect[2]} \
+        --expect-z $(( expect[3] + 7 )) >/dev/null; then
     echo "NG: 不合格になるはずが合格した"; fail=1
 else
     echo "OK: 不合格になった"

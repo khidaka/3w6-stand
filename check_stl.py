@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""ASCII STL の外寸・閉じた形状・体積を確かめる。合格で 0、不合格で 1。"""
+"""ASCII STL の外寸・閉じた形状・体積を確かめる。合格で 0、不合格で 1。
+
+外寸の既定値は作者の個体の値。build.sh は stand.scad から計算した値を渡す。
+"""
+# SPDX-License-Identifier: MIT
 import argparse
 import re
 import sys
